@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Cobra Cash — кликер</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at 20% 30%, #0a0f1e, #03060c);
+            font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif;
+            color: #fff;
+            padding: 20px;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .balance-card {
+            background: rgba(20, 30, 45, 0.6);
+            backdrop-filter: blur(12px);
+            border-radius: 48px;
+            padding: 24px 20px;
+            text-align: center;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+        }
+        .balance-label {
+            font-size: 14px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #ffd966;
+        }
+        .balance-value {
+            font-size: 64px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffd966, #ffb347);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 15px rgba(255,180,0,0.3);
+        }
+        .tap-button {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #ffb347, #ff7e05);
+            border: none;
+            box-shadow: 0 20px 30px rgba(0,0,0,0.4), 0 0 0 0 rgba(255, 180, 0, 0.7);
+            font-size: 64px;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.05s linear;
+            margin: 10px auto;
+            display: block;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 180, 0, 0.6); }
+            70% { box-shadow: 0 0 0 20px rgba(255, 180, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 180, 0, 0); }
+        }
+        .tap-button:active {
+            transform: scale(0.94);
+            animation: none;
+        }
+        .energy-bar {
+            background: #1e2a3a;
+            border-radius: 40px;
+            height: 18px;
+            overflow: hidden;
+            margin: 20px 0 8px;
+            box-shadow: inset 0 1px 3px #00000055;
+        }
+        .energy-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2ecc71, #27ae60);
+            border-radius: 40px;
+            width: 100%;
+            transition: width 0.2s ease;
+            box-shadow: 0 0 8px #2ecc71;
+        }
+        .energy-text {
+            text-align: center;
+            font-size: 14px;
+            font-weight: 500;
+            color: #b0d4ff;
+        }
+        .buttons-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 24px 0;
+        }
+        .action-btn {
+            flex: 1;
+            background: rgba(30, 45, 60, 0.8);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 200, 100, 0.4);
+            border-radius: 40px;
+            padding: 12px 0;
+            color: #ffecb3;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .action-btn:active {
+            transform: scale(0.96);
+            background: #2c3e50;
+        }
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin: 24px 0 16px;
+            border-left: 5px solid #ffb347;
+            padding-left: 15px;
+        }
+        .quest-item {
+            background: rgba(20, 30, 45, 0.7);
+            backdrop-filter: blur(4px);
+            border-radius: 24px;
+            padding: 14px 18px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255, 180, 70, 0.2);
+        }
+        .quest-name {
+            font-weight: bold;
+            font-size: 16px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .quest-progress {
+            font-size: 13px;
+            color: #bbb;
+            margin: 6px 0;
+        }
+        .claim-btn, .check-sub-btn {
+            background: #ffb347;
+            border: none;
+            border-radius: 40px;
+            padding: 6px 16px;
+            color: #1a1a2e;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 8px;
+            font-size: 13px;
+        }
+        .ref-link {
+            background: #0f1722;
+            border-radius: 24px;
+            padding: 14px;
+            word-break: break-all;
+            font-size: 13px;
+            font-family: monospace;
+            margin-top: 8px;
+            border: 1px solid #ffb34755;
+        }
+        .upgrade-btn {
+            background: linear-gradient(95deg, #8e44ad, #9b59b6);
+            border: none;
+            border-radius: 60px;
+            padding: 14px;
+            color: white;
+            font-weight: bold;
+            font-size: 15px;
+            margin: 12px 0;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .upgrade-btn:active {
+            transform: scale(0.97);
+        }
+        .footer {
+            text-align: center;
+            font-size: 11px;
+            opacity: 0.5;
+            margin: 40px 0 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="balance-card">
+        <div class="balance-label"><i class="fas fa-coins"></i> БАЛАНС</div>
+        <div class="balance-value" id="balance">0</div>
+    </div>
+    <button class="tap-button" id="tapBtn"><i class="fas fa-hand-peace"></i></button>
+    <div class="energy-bar"><div class="energy-fill" id="energyFill"></div></div>
+    <div class="energy-text"><i class="fas fa-bolt"></i> <span id="energy">100</span> / <span id="maxEnergy">100</span></div>
+    <button class="upgrade-btn" id="upgradeBtn"><i class="fas fa-expand-alt"></i> Расширить энергию (1500 → 500, 3000 → 1000)</button>
+    <div class="buttons-row">
+        <button class="action-btn" id="dailyBtn"><i class="fas fa-gift"></i> Подарок</button>
+        <button class="action-btn" id="topBtn"><i class="fas fa-trophy"></i> Топ</button>
+        <button class="action-btn" id="refBtn"><i class="fas fa-users"></i> Рефералы</button>
+        <button class="action-btn" id="refreshBtn"><i class="fas fa-sync-alt"></i></button>
+    </div>
+    <div class="section-title"><i class="fas fa-tasks"></i> Задания</div>
+    <div id="questsList"></div>
+    <div id="refPanel" style="display: none;">
+        <div class="section-title"><i class="fas fa-link"></i> Реферальная ссылка</div>
+        <div class="ref-link" id="refLinkText"></div>
+        <div id="refCount"></div>
+    </div>
+    <div class="footer">Cobra Cash — кликай, расширяйся, зарабатывай</div>
+</div>
+<script>
+    let tg = window.Telegram.WebApp;
+    tg.expand();
+    tg.MainButton.setText("Закрыть");
+    tg.MainButton.onClick(() => tg.close());
+
+    let currentBalance = 0, currentEnergy = 100, currentMaxEnergy = 100;
+    
+    function updateUI() {
+        document.getElementById('balance').innerText = currentBalance;
+        document.getElementById('energy').innerText = currentEnergy;
+        document.getElementById('maxEnergy').innerText = currentMaxEnergy;
+        let percent = (currentEnergy / currentMaxEnergy) * 100;
+        document.getElementById('energyFill').style.width = percent + '%';
+    }
+
+    function sendAction(action, extra = {}) {
+    console.log("Sending:", action, extra);
+    tg.sendData(JSON.stringify({ action: action, ...extra }));
+    }
+
+    function renderQuests(quests) {
+        const container = document.getElementById('questsList');
+        if (!quests.length) {
+            container.innerHTML = '<div>Нет заданий</div>';
+            return;
+        }
+        let html = '';
+        for (let q of quests) {
+            let status = '';
+            if (q.completed) {
+                status = ' ✅';
+            } else if (q.progress >= q.required) {
+                status = ' <button class="claim-btn" data-quest-id="' + q.id + '">Забрать</button>';
+            }
+            html += '<div class="quest-item"><div class="quest-name">' + q.name + status + '</div>';
+            html += '<div class="quest-progress">' + q.progress + ' / ' + q.required + '</div>';
+            html += '<div>Награда: ' + q.reward + ' монет</div>';
+            if (q.name.includes("Подпишись") && !q.completed) {
+                html += '<button class="check-sub-btn" data-quest-id="' + q.id + '">✅ Проверить подписку</button>';
+            }
+            html += '</div>';
+        }
+        container.innerHTML = html;
+
+        document.querySelectorAll('.claim-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                let questId = parseInt(btn.getAttribute('data-quest-id'));
+                sendAction('claim_quest', { quest_id: questId });
+            });
+        });
+        document.querySelectorAll('.check-sub-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                sendAction('check_subscribe');
+            });
+        });
+    }
+
+    function showRefPanel(link, count) {
+        document.getElementById('refLinkText').innerHTML = '<i class="fas fa-copy"></i> ' + link;
+        document.getElementById('refCount').innerHTML = '<i class="fas fa-user-friends"></i> Приглашено друзей: ' + count;
+        document.getElementById('refPanel').style.display = 'block';
+    }
+
+    tg.onEvent('message', (event) => {
+        try {
+            let data = JSON.parse(event.data);
+            if (data.balance !== undefined) {
+                currentBalance = data.balance;
+                currentEnergy = data.energy;
+                if (data.max_energy) currentMaxEnergy = data.max_energy;
+                updateUI();
+            }
+            if (data.top) {
+                let msg = "🏆 Топ-10 игроков:\n";
+                for (let i = 0; i < data.top.length; i++) {
+                    msg += (i+1) + '. ID ' + data.top[i][0] + ' — ' + data.top[i][1] + ' монет\n';
+                }
+                tg.showPopup({ title: "Топ игроков", message: msg, buttons: [{type: "close"}] });
+            }
+            if (data.ref_link) {
+                showRefPanel(data.ref_link, data.ref_count);
+            }
+            if (data.bonus !== undefined) {
+                tg.showPopup({ title: "Ежедневный подарок", message: "Вы получили " + data.bonus + " монет! Серия: " + data.streak + " дней.", buttons: [{type: "close"}] });
+                sendAction('init');
+            }
+            if (data.success && data.new_max) {
+                tg.showAlert("✅ Энергия расширена до " + data.new_max + "!");
+                sendAction('init');
+            }
+            if (data.subscribed !== undefined) {
+                if (data.subscribed) {
+                    tg.showAlert("Спасибо за подписку! Награда будет доступна в задании.");
+                 
